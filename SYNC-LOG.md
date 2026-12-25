@@ -715,3 +715,13 @@ Vish's 11-item list:
 10. Tee covers = front design (`tee-2-front.webp`, `tee-3-front.webp` cleaned of smeared edges).
 11. Gallery arrows = thin gold SVG chevrons (`.gnav svg`), replacing the trident image.
 - Asset version `v=6` → `v=7`.
+
+## 2026-12-25 — Trust & checkout pass (7 changes, Vish approved "push them live")
+1. Returns: 30 days from delivery everywhere, free size exchanges, customer pays return postage on refunds only, 15% cancellation fee removed, "not responsible if marked delivered" removed, lower-48 + DC rule stated (no AK/HI/PR/GU/APO). JSON-LD merchantReturnDays 30.
+2. Bag drawer Checkout goes straight to Stripe (no email gate); email optional on checkout.html; GA4 events checkout_page_view + stripe_redirect.
+3. One shipping time (ships 1–2 business days, arrives 3–7 business days); top bar "$5 shipping on tee-only orders"; taxes row hidden for US; free shipping counted before discounts (stated).
+4. Ratings from verified buyers only; crew fit checks labelled, not counted; profanity review removed; verified count on cards; product-page reviews fixed (pid type).
+5. Jeans size buttons show waist; size guide fits phones, rows match sizes sold (tees S–2XL, track XS–L); model note (jeans 5'11", tees L); tee PDP opens on on-body photo.
+6. Tap-to-apply KRYPTAA12 removed; "X left" counts removed (stock numbers are placeholders), sold-out kept; pre-order 30–45 days on cards/bag/checkout/anime top bar.
+7. Payment badges (bag, product, checkout); Facebook link removed; contact 24h reply; About founder + KRYPTA LLC; lookbook Angel/Broken tees → products; phone category pages show grid first; site search.
+Asset versions: site.css/catalog.js/slugs.js v24, landing.css v24, api.js v26. Worker: Stripe address notice (lower 48) + owner email flag for AK/HI/PR/GU orders.
