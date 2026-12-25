@@ -79,6 +79,22 @@ function renderBag(){
     <span class="pr">${money(p.price*l.qty)}</span></div><button class="rm" type="button" data-rm="${esc(l.key)}">Remove</button></div></div>`}).join("");
   foot.hidden=false;$("#bagTotal").textContent=money(tot);
 }
+/* Bag drawer → straight to Stripe (Dec 2026). No email step on our site: Stripe collects it.
+   Country = the one picked before on checkout.html, else US. Codes and other countries use checkout.html. */
+document.addEventListener("click",e=>{const b=e.target.closest("#bagCheckout");if(!b)return;e.preventDefault();
+  const m=$("#bagMsg");if(m){m.classList.remove("err");m.textContent=""}
+  if(!bag.length)return;
+  if(!window.KAPI){location.href=(DEPTH||"")+"checkout.html";return}
+  let c="US";try{c=localStorage.getItem("kry_country")||"US"}catch(_){}
+  const items=bag.map(l=>{const p=byId(l.id);return{item_id:String(l.id),item_name:p.name,price:p.price,quantity:l.qty,item_variant:l.size}});
+  KAPI.track("begin_checkout",{value:bagTotal(),items,ids:bag.map(l=>String(l.id)),count:bagCount()});
+  const label=b.textContent;b.disabled=true;b.textContent="Opening secure payment…";
+  KAPI.checkout(bag.map(l=>({id:l.id,size:l.size,qty:l.qty})),undefined,null,c).then(d=>{
+    if(d&&d.url){try{const sub=bagTotal(),sh=c!=="US"?null:(sub>=FREE?0:(bag.every(l=>(byId(l.id)||{}).category==="tees")?5:9.99));
+        store.set("pending_purchase",{value:sh==null?sub:Math.round((sub+sh)*100)/100,shipping:sh||0,coupon:null,items,ids:bag.map(l=>String(l.id)),count:bagCount(),country:c,pre:bag.some(l=>{const q=byId(l.id);return q&&isPre(q)})})}catch(_){}
+      KAPI.ga("stripe_redirect",{source:"bag_drawer",value:bagTotal(),currency:"USD",country:c});location.assign(d.url);return}
+    if(m){m.classList.add("err");m.textContent=(d&&d.error)||"Couldn't open checkout. Try again."}b.disabled=false;b.textContent=label})
+  .catch(()=>{if(m){m.classList.add("err");m.textContent="Checkout didn't open. Try again, or email hello@kryptaa.com."}b.disabled=false;b.textContent=label})});
 document.addEventListener("click",e=>{
   const q=e.target.closest("[data-q]");if(q){const l=bag.find(x=>x.key===q.dataset.q);if(l){l.qty+=Number(q.dataset.d);if(l.qty<1)bag=bag.filter(x=>x!==l);saveBag()}return}
   const r=e.target.closest("[data-rm]");if(r){bag=bag.filter(x=>x.key!==r.dataset.rm);saveBag();toast("Removed from bag");return}
@@ -284,6 +300,7 @@ if(page==="checkout"){
     const n=$("#coCountryNote");if(n)n.textContent=country()==="US"?(ship?"Free US shipping on orders over $60."+(ship===5?" Tees-only orders ship for $5.":""):"Free US shipping unlocked."):"International orders: flat "+money(ship)+" shipping. Free shipping over $60 is for US orders.";
     $("#coTotal").textContent=money(sub-disc+ship);$("#payBtn").textContent="🔒 Pay now — "+money(sub-disc+ship)};
   draw();document.addEventListener("bag:change",draw);
+  if(window.KAPI)KAPI.ga("checkout_page_view",{value:bagTotal(),currency:"USD",items_in_bag:bagCount()});
   if(bag.length&&window.KAPI)KAPI.track("begin_checkout",{value:bagTotal(),items:lineItems(),ids:bag.map(l=>String(l.id)),count:bagCount()});
 
   /* Coupon — the Worker is the authority. A referral code is also checked against
@@ -302,15 +319,15 @@ if(page==="checkout"){
 
   $("#payForm").addEventListener("submit",e=>{e.preventDefault();
     const m=$("#payMsg"),btn=$("#payBtn"),v=$("#coEmail").value.trim();m.classList.remove("err");
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){m.classList.add("err");m.textContent="Enter a full email, like name@gmail.com.";return}
+    if(v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){m.classList.add("err");m.textContent="That email looks incomplete — fix it or leave it empty.";return}
     if(!bag.length){m.classList.add("err");m.textContent="Your bag is empty.";return}
     if(!window.KAPI){m.classList.add("err");m.textContent="Checkout isn't available right now. Email hello@kryptaa.com and we'll send a payment link.";return}
     const label=btn.textContent;btn.disabled=true;btn.textContent="Opening secure payment…";m.textContent="";
     const restore=()=>{btn.disabled=false;btn.textContent=label};
-    KAPI.checkout(bag.map(l=>({id:l.id,size:l.size,qty:l.qty})),v,applied,country())
+    KAPI.checkout(bag.map(l=>({id:l.id,size:l.size,qty:l.qty})),v||undefined,applied,country())
       .then(d=>{if(d&&d.url){try{const sub=bagTotal(),disc=applied?Math.round(sub*pct*100)/100:0,sh=shipCost(sub);
           store.set("pending_purchase",{value:Math.round((sub-disc+sh)*100)/100,shipping:sh,coupon:applied,items:lineItems(),ids:bag.map(l=>String(l.id)),count:bagCount(),email:v,country:country(),pre:bag.some(l=>{const q=byId(l.id);return q&&isPre(q)})})}catch(e){}
-          location.replace(d.url);return}
+          KAPI.ga("stripe_redirect",{source:"checkout_page",value:bagTotal(),currency:"USD",country:country()});location.replace(d.url);return}
         m.classList.add("err");m.textContent="Payment error: "+((d&&d.error)||"could not start checkout");restore()})
       .catch(err=>{const off=err&&(err.code===502||err.code===503||err.message==="offline");
         m.classList.add("err");
