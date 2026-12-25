@@ -477,3 +477,9 @@ html body .ld-h .ln{white-space:nowrap}
 .dr-note a{color:var(--gold-hi);text-decoration:underline;text-underline-offset:2px}
 .revline{color:var(--ash);font-size:11px;margin-top:4px}.revline .stars{color:var(--gold)}
 .crew-ck{color:var(--ash)!important;font-size:10px!important;letter-spacing:.1em;text-transform:uppercase}
+/* size guide fits a phone: all columns visible (Dec 2026) */
+.sg-table{width:100%;border-collapse:collapse}
+@media (max-width:600px){.sg-table{font-size:12.5px}.sg-table th,.sg-table td{padding:9px 4px!important;letter-spacing:.02em!important;white-space:nowrap}.sg-table th{font-size:10px}.box.sg h2{font-size:34px!important}}
+.sizes button small{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.04em;color:var(--ash);margin-top:2px;text-transform:none}
+.sizes button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.model-note{color:var(--ash);font-size:11px;margin-top:8px}

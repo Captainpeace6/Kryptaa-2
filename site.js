@@ -128,6 +128,10 @@ addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
 /* size guide tabs */
 document.addEventListener("click",e=>{const t=e.target.closest("[data-sg]");if(!t)return;const box=t.closest(".sg");
   $$("[data-sg]",box).forEach(b=>b.setAttribute("aria-selected",b===t));$$(".sg-panel",box).forEach(p=>p.classList.toggle("active",p.id===t.dataset.sg))});
+/* Jeans sizes show the waist they fit (from the size guide). Anime denim sizes are already waist inches. */
+const WAIST={S:"26–28″",M:"29–31″",L:"32–34″",XL:"35–37″"};
+const sizeLbl=(p,z)=>(p.category==="men"||p.category==="women")&&WAIST[z]?`${esc(z)}<small>${WAIST[z]} waist</small>`:p.category==="anime"&&/^\d+$/.test(z)?`${esc(z)}<small>″ waist</small>`:esc(z);
+const MODEL={men:"Model is 5′11″.",women:"Model is 5′11″.",anime:"Model is 5′11″.",tees:"Model wears L."};
 function openSizeGuide(cat){openDrawer("sgModal");const m=$("#sgModal");m.classList.add("on");
   /* The surprise bag covers jeans AND a tee, so it gets its own chart rather
      than borrowing the denim one. */
@@ -179,6 +183,7 @@ if(page==="product"){
     if(window.KAPI)KAPI.track("view_item",{value:p.price,ids:[String(p.id)],
       items:[{item_id:String(p.id),item_name:p.name,price:p.price,item_category:p.category}]});
     const gal=(p.gallery&&p.gallery.length?p.gallery:[{src:p.img,label:"Front"}]).map(g=>typeof g==="string"?{src:g,label:""}:g);
+    if(p.category==="tees"){const ob=gal.findIndex(g=>/him|her|on.?body|model|worn/i.test(g.label||""));if(ob>0)gal.unshift(gal.splice(ob,1)[0])}
     const revs=(K.reviews||[]).filter(r=>Number(r.pid)===Number(p.id)).sort((a,b)=>(b.tag==="ver")-(a.tag==="ver"));const vrev=revs.filter(r=>r.tag==="ver");
     const cfgKey={men:"men",women:"women",tees:"tees",anime:"anime",women_wear:"women_wear",women_st:"track",bundle:"men_all"}[p.category];
     const cc=(K.cfg.CATEGORY_CONFIGS||{})[cfgKey]||{};
@@ -197,8 +202,8 @@ if(page==="product"){
         <div class="avail mono ${p.archived||!buy?"off":pre?"pre":""}"><i></i>${esc(p.archived?(p.restockDate||"Coming soon"):p.availability)}</div>
         <p style="color:#c9bfae;margin:0">${esc(p.desc||"")}</p>
         ${buy?`<div><div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="mono">Size</span><button class="link" type="button" id="sgBtn">Size guide</button></div>
-          <div class="sizes" id="sizes">${p.sizes.map(z=>{const so=soldOut(p,z),q=stockOf(p,z);return `<button type="button" data-z="${esc(z)}" aria-pressed="false" ${so?"disabled aria-label=\""+esc(z)+" sold out\"":""}>${esc(z)}${!so&&q!=null&&q<=LOW?'<span class="lo">'+q+' left</span>':""}</button>`}).join("")}</div>
-          <div class="lowmsg mono" id="lowmsg" aria-live="polite"></div></div>`:""}
+          <div class="sizes" id="sizes">${p.sizes.map(z=>{const so=soldOut(p,z),q=stockOf(p,z);return `<button type="button" data-z="${esc(z)}" aria-pressed="false" ${so?"disabled aria-label=\""+esc(z)+" sold out\"":""}>${sizeLbl(p,z)}${!so&&q!=null&&q<=LOW?'<span class="lo">'+q+' left</span>':""}</button>`}).join("")}</div>
+          <div class="lowmsg mono" id="lowmsg" aria-live="polite"></div>${MODEL[p.category]?`<div class="model-note mono">${MODEL[p.category]} Check the size guide for exact measurements.</div>`:""}</div>`:""}
         <div class="buy"><button class="btn" type="button" id="addBtn" ${p.archived?"disabled":""}>${btnTxt}</button>${heartBtn(p.id)}</div>
         <div class="trust"><div><b>${p.category==="tees"?"$5 shipping on tee-only orders":"Free US shipping"}</b><span class="mono">${p.category==="tees"?"Free US shipping $60+":"On orders $60+"}</span></div><div><b>${pre?"Pre-order · 30–45 days":"Ships in 1–2 business days"}</b><span class="mono">${pre?"Made for you, then shipped":"Arrives in 3–7 business days"}</span></div><div><b>30-day returns</b><span class="mono">Free size exchanges</span></div></div>
         <div class="acc">${acc.map((a,i)=>`<details${i===0?" open":""}><summary>${a[0]}</summary><div class="ac">${esc(a[1])}</div></details>`).join("")}</div>
@@ -470,7 +475,7 @@ paintCounts();renderBag();paintRecent();
         <div class="ql-price">${money(qp.price)}</div>
         <p>${esc((qp.desc||"").slice(0,180))}</p>
         <div class="sizes ql-sizes">${qp.sizes.map(z=>{const so=soldOut(qp,z),left=stockOf(qp,z);
-          return `<button type="button" data-z="${esc(z)}" aria-pressed="${z===qsize}" ${so?"disabled":""}>${esc(z)}${!so&&left!=null&&left<=LOW?`<span class="lo">${left} left</span>`:""}</button>`}).join("")}</div>
+          return `<button type="button" data-z="${esc(z)}" aria-pressed="${z===qsize}" ${so?"disabled":""}>${sizeLbl(qp,z)}${!so&&left!=null&&left<=LOW?`<span class="lo">${left} left</span>`:""}</button>`}).join("")}</div>
         <div class="msg mono ql-msg">${qsize&&q!=null&&q<=LOW?q+" left in "+esc(qsize):""}</div>
         <button class="btn ql-add" type="button">Add to bag</button>
         <a class="btn ghost" href="${purl(qp.id)}">Full details \u2192</a>
