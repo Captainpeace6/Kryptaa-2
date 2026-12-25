@@ -37,8 +37,7 @@ const canBuy=p=>!p.archived&&(p.category!=="anime"||p.buyable);
 function badge(p){
   if(p.archived)return '<span class="badge dim">Coming soon</span>';
   if(p.category==="anime"&&!p.buyable)return '<span class="badge">Contact to order</span>';
-  if(isPre(p))return `<span class="badge red">${/production/i.test(p.availability)?"In production":"Pre-order"}</span>`;
-  const lw=lowSizes(p);if(lw.length)return `<span class="badge red">Low · ${lw.map(x=>x[0]).join(" ")}</span>`;
+  if(isPre(p))return `<span class="badge red">${/production/i.test(p.availability)?"In production":"Pre-order · 30–45 days"}</span>`;
   if(p.category==="bundle")return '<span class="badge">$100+ value</span>';
   return "";
 }
@@ -74,7 +73,7 @@ function renderBag(){
     :`<div class="t ok"><span class="fs-ic" aria-hidden="true">✓</span><b>Free US shipping unlocked</b></div><div class="track done"><i style="--p:100%"></i></div>`;
   bar.classList.toggle("done",rem<=0);
   body.innerHTML=bag.map(l=>{const p=byId(l.id);return `<div class="line"><a href="${purl(p.id)}"><img src="${esc(asset(p.img))}" alt="${esc(p.name)}"></a><div>
-    <a class="nm" href="${purl(p.id)}">${esc(p.name)}</a><div class="meta">Size ${esc(l.size)} · ${money(p.price)}${isPre(p)?" · Pre-order":""}</div>
+    <a class="nm" href="${purl(p.id)}">${esc(p.name)}</a><div class="meta">Size ${esc(l.size)} · ${money(p.price)}${isPre(p)?'<br><span class="pre-note">Pre-order · made for you, ships in 30–45 days</span>':""}</div>
     <div class="row"><span class="qty"><button type="button" data-q="${esc(l.key)}" data-d="-1" aria-label="One less">−</button><span>${l.qty}</span><button type="button" data-q="${esc(l.key)}" data-d="1" aria-label="One more">+</button></span>
     <span class="pr">${money(p.price*l.qty)}</span></div><button class="rm" type="button" data-rm="${esc(l.key)}">Remove</button></div></div>`}).join("");
   foot.hidden=false;$("#bagTotal").textContent=money(tot);
@@ -202,14 +201,14 @@ if(page==="product"){
         <div class="avail mono ${p.archived||!buy?"off":pre?"pre":""}"><i></i>${esc(p.archived?(p.restockDate||"Coming soon"):p.availability)}</div>
         <p style="color:#c9bfae;margin:0">${esc(p.desc||"")}</p>
         ${buy?`<div><div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="mono">Size</span><button class="link" type="button" id="sgBtn">Size guide</button></div>
-          <div class="sizes" id="sizes">${p.sizes.map(z=>{const so=soldOut(p,z),q=stockOf(p,z);return `<button type="button" data-z="${esc(z)}" aria-pressed="false" ${so?"disabled aria-label=\""+esc(z)+" sold out\"":""}>${sizeLbl(p,z)}${!so&&q!=null&&q<=LOW?'<span class="lo">'+q+' left</span>':""}</button>`}).join("")}</div>
+          <div class="sizes" id="sizes">${p.sizes.map(z=>{const so=soldOut(p,z),q=stockOf(p,z);return `<button type="button" data-z="${esc(z)}" aria-pressed="false" ${so?"disabled aria-label=\""+esc(z)+" sold out\"":""}>${sizeLbl(p,z)}</button>`}).join("")}</div>
           <div class="lowmsg mono" id="lowmsg" aria-live="polite"></div>${MODEL[p.category]?`<div class="model-note mono">${MODEL[p.category]} Check the size guide for exact measurements.</div>`:""}</div>`:""}
         <div class="buy"><button class="btn" type="button" id="addBtn" ${p.archived?"disabled":""}>${btnTxt}</button>${heartBtn(p.id)}</div>
         <div class="trust"><div><b>${p.category==="tees"?"$5 shipping on tee-only orders":"Free US shipping"}</b><span class="mono">${p.category==="tees"?"Free US shipping $60+":"On orders $60+"}</span></div><div><b>${pre?"Pre-order · 30–45 days":"Ships in 1–2 business days"}</b><span class="mono">${pre?"Made for you, then shipped":"Arrives in 3–7 business days"}</span></div><div><b>30-day returns</b><span class="mono">Free size exchanges</span></div></div>
         <div class="acc">${acc.map((a,i)=>`<details${i===0?" open":""}><summary>${a[0]}</summary><div class="ac">${esc(a[1])}</div></details>`).join("")}</div>
       </div></div>`;
     $$("[data-g]",root).forEach(b=>b.onclick=()=>{gi=+b.dataset.g;$("#gMain").src=gal[gi].src;$("#gLab").textContent=gal[gi].label||"";$$("[data-g]",root).forEach(x=>x.setAttribute("aria-pressed",x===b))});
-    $$("#sizes [data-z]").forEach(b=>b.onclick=()=>{size=b.dataset.z;$$("#sizes [data-z]").forEach(x=>x.setAttribute("aria-pressed",x===b));const q=stockOf(p,size);$("#lowmsg").textContent=q!=null&&q<=LOW?`Only ${q} left in ${size}`:""});
+    $$("#sizes [data-z]").forEach(b=>b.onclick=()=>{size=b.dataset.z;$$("#sizes [data-z]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#lowmsg").textContent=""});
     const sg=$("#sgBtn");sg&&(sg.onclick=()=>openSizeGuide(p.category));
 
     $("#addBtn").onclick=()=>{if(p.archived)return;if(!buy){location.href="contact.html";return}
@@ -304,7 +303,7 @@ if(page==="checkout"){
   if(sel)sel.addEventListener("change",()=>{try{localStorage.setItem("kry_country",sel.value)}catch(e){};draw()});
   const lineItems=()=>bag.map(l=>{const p=byId(l.id);return{item_id:String(l.id),item_name:p.name,price:p.price,quantity:l.qty,item_variant:l.size}});
   const draw=()=>{const box=$("#coLines"),has=bag.length;$("#coEmpty").hidden=has;$("#coFull").hidden=!has;if(!has)return;
-    box.innerHTML=bag.map(l=>{const p=byId(l.id);return `<div class="line"><img src="${esc(asset(p.img))}" alt=""><div><a class="nm" href="${purl(p.id)}">${esc(p.name)}</a><div class="meta">Size ${esc(l.size)} · Qty ${l.qty}</div><div class="row"><span class="pr">${money(p.price*l.qty)}</span><button class="rm" type="button" data-rm="${esc(l.key)}">Remove</button></div></div></div>`}).join("");
+    box.innerHTML=bag.map(l=>{const p=byId(l.id);return `<div class="line"><img src="${esc(asset(p.img))}" alt=""><div><a class="nm" href="${purl(p.id)}">${esc(p.name)}</a><div class="meta">Size ${esc(l.size)} · Qty ${l.qty}${isPre(p)?'<br><span class="pre-note">Pre-order · ships in 30–45 days</span>':""}</div><div class="row"><span class="pr">${money(p.price*l.qty)}</span><button class="rm" type="button" data-rm="${esc(l.key)}">Remove</button></div></div></div>`}).join("");
     const sub=bagTotal(),disc=applied?Math.round(sub*pct*100)/100:0;
     $("#coSub").textContent=money(sub);$("#coDiscRow").hidden=!applied;$("#coDiscLbl").textContent=applied?`Discount (${Math.round(pct*100)}% off · ${applied})`:"";$("#coDisc").textContent="−"+money(disc);
     const ship=shipCost(sub);$("#coShip").textContent=ship?money(ship):"Free";const tr=$("#coTaxRow");if(tr)tr.hidden=country()==="US";
@@ -326,7 +325,6 @@ if(page==="checkout"){
         m.textContent=d&&d.reason==="self"?"That's your own referral code — share it instead.":"That code isn't valid.";draw()}
     }).catch(()=>{m.classList.add("err");m.textContent="Couldn't check that code. Try again."})};
   $("#coupForm").addEventListener("submit",e=>{e.preventDefault();ap($("#coupCode").value)});
-  $("#promoBanner").addEventListener("click",()=>{$("#coupCode").value="KRYPTAA12";ap("KRYPTAA12")});
 
   $("#payForm").addEventListener("submit",e=>{e.preventDefault();
     const m=$("#payMsg"),btn=$("#payBtn"),v=$("#coEmail").value.trim();m.classList.remove("err");
@@ -475,8 +473,8 @@ paintCounts();renderBag();paintRecent();
         <div class="ql-price">${money(qp.price)}</div>
         <p>${esc((qp.desc||"").slice(0,180))}</p>
         <div class="sizes ql-sizes">${qp.sizes.map(z=>{const so=soldOut(qp,z),left=stockOf(qp,z);
-          return `<button type="button" data-z="${esc(z)}" aria-pressed="${z===qsize}" ${so?"disabled":""}>${sizeLbl(qp,z)}${!so&&left!=null&&left<=LOW?`<span class="lo">${left} left</span>`:""}</button>`}).join("")}</div>
-        <div class="msg mono ql-msg">${qsize&&q!=null&&q<=LOW?q+" left in "+esc(qsize):""}</div>
+          return `<button type="button" data-z="${esc(z)}" aria-pressed="${z===qsize}" ${so?"disabled":""}>${sizeLbl(qp,z)}</button>`}).join("")}</div>
+        <div class="msg mono ql-msg"></div>
         <button class="btn ql-add" type="button">Add to bag</button>
         <a class="btn ghost" href="${purl(qp.id)}">Full details \u2192</a>
       </div>`;

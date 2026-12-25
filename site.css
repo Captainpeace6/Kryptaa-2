@@ -483,3 +483,4 @@ html body .ld-h .ln{white-space:nowrap}
 .sizes button small{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.04em;color:var(--ash);margin-top:2px;text-transform:none}
 .sizes button[aria-pressed="true"] small{color:inherit;opacity:.85}
 .model-note{color:var(--ash);font-size:11px;margin-top:8px}
+.pre-note{color:#e0535a;font-size:11px;font-family:var(--f-mono);letter-spacing:.04em}

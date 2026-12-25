@@ -11,9 +11,8 @@ function stockLine(id,av){if(av&&/pre-order|production/i.test(av))return '<span 
   const s=ST[id];if(!s)return '<span class="ok">In stock</span>';
   const e=Object.entries(s);const left=e.filter(([,q])=>q>0);
   if(!left.length)return '<span class="low">Sold out</span>';
-  if(e.length===1&&e[0][0]==="Universal"){const q=e[0][1];return q<=LOW?'<span class="low">Only '+q+' left</span>':'<span class="ok">In stock · one size</span>'}
-  const low=left.filter(([,q])=>q<=LOW);
-  return low.length?'<span class="low">'+low.map(([z,q])=>"Only "+q+" left in "+z).join(" · ")+'</span>':'<span class="ok">In stock · '+left.map(([z])=>z).join(" ")+'</span>'}
+  if(e.length===1&&e[0][0]==="Universal")return '<span class="ok">In stock · one size</span>';
+  return '<span class="ok">In stock · '+left.map(([z])=>z).join(" ")+'</span>'}
 
 /* wishlist buttons reflect saved state */
 try{const w=JSON.parse(localStorage.getItem("kry_wish")||"[]");$$(".ld-save").forEach(b=>b.setAttribute("aria-pressed",w.includes(+b.dataset.heart)))}catch(e){}
