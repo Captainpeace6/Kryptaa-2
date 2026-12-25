@@ -484,3 +484,14 @@ html body .ld-h .ln{white-space:nowrap}
 .sizes button[aria-pressed="true"] small{color:inherit;opacity:.85}
 .model-note{color:var(--ash);font-size:11px;margin-top:8px}
 .pre-note{color:#e0535a;font-size:11px;font-family:var(--f-mono);letter-spacing:.04em}
+.paychips.left{justify-content:flex-start;margin-top:12px}
+.srch{position:fixed;inset:0;z-index:300;background:rgba(5,4,3,.82);backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-start;padding:70px 14px 14px}
+.srch[hidden]{display:none}
+.srch-box{width:min(640px,100%);background:var(--coal);border:1px solid #3a3026;padding:16px;max-height:calc(100dvh - 90px);overflow:auto}
+.srch-row{display:flex;gap:8px;align-items:center}.srch-row input{flex:1;min-width:0;font-size:16px}
+.srch-x{background:none;border:1px solid #3a3026;color:var(--bone);width:40px;height:40px;cursor:pointer}
+.srch-res{display:grid;gap:8px;margin-top:12px}
+.srch-hit{display:flex;gap:12px;align-items:center;color:var(--bone);text-decoration:none;padding:6px;border:1px solid transparent}
+.srch-hit:hover,.srch-hit:focus-visible{border-color:var(--gold)}
+.srch-hit img{width:56px;height:70px;object-fit:cover;background:#0c0b09}
+.srch-hit b{display:block;font-weight:700}.srch-hit .mono{color:var(--ash);font-size:11px}

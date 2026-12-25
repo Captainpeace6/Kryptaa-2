@@ -78,6 +78,26 @@ function renderBag(){
     <span class="pr">${money(p.price*l.qty)}</span></div><button class="rm" type="button" data-rm="${esc(l.key)}">Remove</button></div></div>`}).join("");
   foot.hidden=false;$("#bagTotal").textContent=money(tot);
 }
+/* Site search (Dec 2026): header button + overlay, searches name, tags, collection and category. */
+(function(){const tools=$(".k-tools");if(!tools||$("#srchBtn"))return;
+  const btn=document.createElement("button");btn.type="button";btn.className="icon-btn";btn.id="srchBtn";btn.setAttribute("aria-label","Search");
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const wl=tools.querySelector('a[href$="wishlist.html"]');tools.insertBefore(btn,wl||tools.firstChild);
+  const ov=document.createElement("div");ov.className="srch";ov.id="srch";ov.hidden=true;ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Search products");
+  ov.innerHTML='<div class="srch-box"><div class="srch-row"><label class="sr" for="srchIn">Search products</label><input id="srchIn" type="search" placeholder="Search jeans, tees, anime…" autocomplete="off"><button type="button" class="srch-x" aria-label="Close search">✕</button></div><div class="srch-res" id="srchRes" aria-live="polite"></div></div>';
+  document.body.append(ov);
+  const CAT={men:"men jeans denim",women:"women jeans denim",tees:"tee t-shirt shirt",anime:"anime jeans denim pre-order",women_wear:"women top bra crop festival",women_st:"track pants unisex",bundle:"surprise bag bundle"};
+  const run=()=>{const q=$("#srchIn").value.trim().toLowerCase(),res=$("#srchRes");if(!q){res.innerHTML="";return}
+    const words=q.split(/\s+/);const hits=K.products.filter(p=>!p.archived).filter(p=>{const h=[p.name,p.collection,(p.tags||[]).join(" "),CAT[p.category]||""].join(" ").toLowerCase();return words.every(w=>h.includes(w))}).slice(0,12);
+    res.innerHTML=hits.length?hits.map(p=>`<a class="srch-hit" href="${purl(p.id)}"><img src="${esc(asset(p.img))}" alt="" loading="lazy"><span><b>${esc(p.name)}</b><span class="mono">${money(p.price)}${isPre(p)?" · Pre-order":""}</span></span></a>`).join(""):'<p class="mono" style="color:var(--ash)">No matches. Try "jeans", "tee" or "anime".</p>';
+    if(window.KAPI)KAPI.ga("search",{search_term:q})};
+  let t;const close=()=>{ov.hidden=true;document.documentElement.style.overflow=""};
+  btn.onclick=()=>{ov.hidden=false;document.documentElement.style.overflow="hidden";setTimeout(()=>$("#srchIn").focus(),30)};
+  ov.addEventListener("click",e=>{if(e.target===ov||e.target.closest(".srch-x"))close()});
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&!ov.hidden)close()});
+  $("#srchIn").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(run,120)});
+})();
+
 /* Bag drawer → straight to Stripe (Dec 2026). No email step on our site: Stripe collects it.
    Country = the one picked before on checkout.html, else US. Codes and other countries use checkout.html. */
 document.addEventListener("click",e=>{const b=e.target.closest("#bagCheckout");if(!b)return;e.preventDefault();
@@ -203,7 +223,7 @@ if(page==="product"){
         ${buy?`<div><div class="row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="mono">Size</span><button class="link" type="button" id="sgBtn">Size guide</button></div>
           <div class="sizes" id="sizes">${p.sizes.map(z=>{const so=soldOut(p,z),q=stockOf(p,z);return `<button type="button" data-z="${esc(z)}" aria-pressed="false" ${so?"disabled aria-label=\""+esc(z)+" sold out\"":""}>${sizeLbl(p,z)}</button>`}).join("")}</div>
           <div class="lowmsg mono" id="lowmsg" aria-live="polite"></div>${MODEL[p.category]?`<div class="model-note mono">${MODEL[p.category]} Check the size guide for exact measurements.</div>`:""}</div>`:""}
-        <div class="buy"><button class="btn" type="button" id="addBtn" ${p.archived?"disabled":""}>${btnTxt}</button>${heartBtn(p.id)}</div>
+        <div class="buy"><button class="btn" type="button" id="addBtn" ${p.archived?"disabled":""}>${btnTxt}</button>${heartBtn(p.id)}</div><div class="paychips left" aria-label="Accepted payment methods"><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Apple Pay</span><span>Klarna</span></div>
         <div class="trust"><div><b>${p.category==="tees"?"$5 shipping on tee-only orders":"Free US shipping"}</b><span class="mono">${p.category==="tees"?"Free US shipping $60+":"On orders $60+"}</span></div><div><b>${pre?"Pre-order · 30–45 days":"Ships in 1–2 business days"}</b><span class="mono">${pre?"Made for you, then shipped":"Arrives in 3–7 business days"}</span></div><div><b>30-day returns</b><span class="mono">Free size exchanges</span></div></div>
         <div class="acc">${acc.map((a,i)=>`<details${i===0?" open":""}><summary>${a[0]}</summary><div class="ac">${esc(a[1])}</div></details>`).join("")}</div>
       </div></div>`;
