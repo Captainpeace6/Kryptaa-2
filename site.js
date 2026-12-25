@@ -196,7 +196,7 @@ if(page==="product"){
           <div class="sizes" id="sizes">${p.sizes.map(z=>{const so=soldOut(p,z),q=stockOf(p,z);return `<button type="button" data-z="${esc(z)}" aria-pressed="false" ${so?"disabled aria-label=\""+esc(z)+" sold out\"":""}>${esc(z)}${!so&&q!=null&&q<=LOW?'<span class="lo">'+q+' left</span>':""}</button>`}).join("")}</div>
           <div class="lowmsg mono" id="lowmsg" aria-live="polite"></div></div>`:""}
         <div class="buy"><button class="btn" type="button" id="addBtn" ${p.archived?"disabled":""}>${btnTxt}</button>${heartBtn(p.id)}</div>
-        <div class="trust"><div><b>${p.category==="tees"?"$5 US shipping":"Free US shipping"}</b><span class="mono">${p.category==="tees"?"Free over $60":"Over $60"}</span></div><div><b>${pre?"Pre-order":"Ships in 1–2 days"}</b><span class="mono">${pre?"Arrives in 30–45 days":"Arrives in 3–7 days"}</span></div><div><b>30-day returns</b><span class="mono">Free size exchanges</span></div></div>
+        <div class="trust"><div><b>${p.category==="tees"?"$5 shipping on tee-only orders":"Free US shipping"}</b><span class="mono">${p.category==="tees"?"Free US shipping $60+":"On orders $60+"}</span></div><div><b>${pre?"Pre-order · 30–45 days":"Ships in 1–2 business days"}</b><span class="mono">${pre?"Made for you, then shipped":"Arrives in 3–7 business days"}</span></div><div><b>30-day returns</b><span class="mono">Free size exchanges</span></div></div>
         <div class="acc">${acc.map((a,i)=>`<details${i===0?" open":""}><summary>${a[0]}</summary><div class="ac">${esc(a[1])}</div></details>`).join("")}</div>
       </div></div>`;
     $$("[data-g]",root).forEach(b=>b.onclick=()=>{gi=+b.dataset.g;$("#gMain").src=gal[gi].src;$("#gLab").textContent=gal[gi].label||"";$$("[data-g]",root).forEach(x=>x.setAttribute("aria-pressed",x===b))});
@@ -296,8 +296,8 @@ if(page==="checkout"){
     box.innerHTML=bag.map(l=>{const p=byId(l.id);return `<div class="line"><img src="${esc(asset(p.img))}" alt=""><div><a class="nm" href="${purl(p.id)}">${esc(p.name)}</a><div class="meta">Size ${esc(l.size)} · Qty ${l.qty}</div><div class="row"><span class="pr">${money(p.price*l.qty)}</span><button class="rm" type="button" data-rm="${esc(l.key)}">Remove</button></div></div></div>`}).join("");
     const sub=bagTotal(),disc=applied?Math.round(sub*pct*100)/100:0;
     $("#coSub").textContent=money(sub);$("#coDiscRow").hidden=!applied;$("#coDiscLbl").textContent=applied?`Discount (${Math.round(pct*100)}% off · ${applied})`:"";$("#coDisc").textContent="−"+money(disc);
-    const ship=shipCost(sub);$("#coShip").textContent=ship?money(ship):"Free";
-    const n=$("#coCountryNote");if(n)n.textContent=country()==="US"?(ship?"Free US shipping on orders over $60."+(ship===5?" Tees-only orders ship for $5.":""):"Free US shipping unlocked."):"International orders: flat "+money(ship)+" shipping. Free shipping over $60 is for US orders.";
+    const ship=shipCost(sub);$("#coShip").textContent=ship?money(ship):"Free";const tr=$("#coTaxRow");if(tr)tr.hidden=country()==="US";
+    const n=$("#coCountryNote");if(n)n.textContent=country()==="US"?(ship?"Free US shipping on orders over $60 (before discounts)."+(ship===5?" Tee-only orders ship for $5.":""):"Free US shipping unlocked — it stays free even after a discount code."):"International orders: flat "+money(ship)+" shipping. Free shipping over $60 is for US orders.";
     $("#coTotal").textContent=money(sub-disc+ship);$("#payBtn").textContent="🔒 Pay now — "+money(sub-disc+ship)};
   draw();document.addEventListener("bag:change",draw);
   if(window.KAPI)KAPI.ga("checkout_page_view",{value:bagTotal(),currency:"USD",items_in_bag:bagCount()});
