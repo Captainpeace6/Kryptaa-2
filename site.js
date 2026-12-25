@@ -134,10 +134,14 @@ function openSizeGuide(cat){openDrawer("sgModal");const m=$("#sgModal");m.classL
   const id=cat==="bundle"?"sgBag":/tee/.test(cat)?"sgTees":cat==="women_st"?"sgTrack":"sgDenim";const b=$(`#sgModal [data-sg="${id}"]`);b&&b.click()}
 
 /* ── CARDS ── */
+/* Reviews: only verified buyers count toward stars and counts. Crew fit checks are shown but labelled and not counted. */
+const verRevs=id=>(K.reviews||[]).filter(r=>Number(r.pid)===Number(id)&&r.tag==="ver");
+const avgOf=rs=>rs.length?(rs.reduce((a,r)=>a+(Number(r.rating)||5),0)/rs.length):0;
+const revLine=id=>{const v=verRevs(id);return v.length?`<div class="revline mono" aria-label="${avgOf(v).toFixed(1)} out of 5 from ${v.length} verified review${v.length>1?"s":""}"><span class="stars">★</span> ${avgOf(v).toFixed(1)} · ${v.length} verified review${v.length>1?"s":""}</div>`:""};
 function card(p){const alt=(p.gallery||[]).map(g=>g.src||g).find(s=>s&&s!==p.img);
   return `<article class="card">${badge(p)}${heartBtn(p.id)}<div class="ph-wrap"><a class="ph" href="${purl(p.id)}" aria-label="${esc(p.name)}"><img src="${esc(asset(p.img))}" alt="${esc(p.name)}" loading="lazy">${alt?`<img class="alt" src="${esc(asset(alt))}" alt="" loading="lazy">`:""}</a>
   <button class="qlook mono" type="button" data-qlook="${p.id}">Quick look</button></div>
-  <div class="row"><a class="nm" href="${purl(p.id)}">${esc(p.name)}</a><span class="pr">${money(p.price)}</span></div><div class="sub">${esc(p.collection||"")}</div></article>`}
+  <div class="row"><a class="nm" href="${purl(p.id)}">${esc(p.name)}</a><span class="pr">${money(p.price)}</span></div><div class="sub">${esc(p.collection||"")}</div>${revLine(p.id)}</article>`}
 
 /* ── RECENTLY VIEWED ── */
 const recent=()=>store.get("recent",[]).filter(id=>byId(id));
@@ -175,7 +179,7 @@ if(page==="product"){
     if(window.KAPI)KAPI.track("view_item",{value:p.price,ids:[String(p.id)],
       items:[{item_id:String(p.id),item_name:p.name,price:p.price,item_category:p.category}]});
     const gal=(p.gallery&&p.gallery.length?p.gallery:[{src:p.img,label:"Front"}]).map(g=>typeof g==="string"?{src:g,label:""}:g);
-    const revs=(K.reviews||[]).filter(r=>r.pid===p.id);
+    const revs=(K.reviews||[]).filter(r=>Number(r.pid)===Number(p.id)).sort((a,b)=>(b.tag==="ver")-(a.tag==="ver"));const vrev=revs.filter(r=>r.tag==="ver");
     const cfgKey={men:"men",women:"women",tees:"tees",anime:"anime",women_wear:"women_wear",women_st:"track",bundle:"men_all"}[p.category];
     const cc=(K.cfg.CATEGORY_CONFIGS||{})[cfgKey]||{};
     const buy=canBuy(p);const pre=isPre(p);
@@ -188,7 +192,7 @@ if(page==="product"){
       <div class="info-col">
         <div class="eyebrow">${esc(p.collection||"")}</div>
         <h1>${esc(p.name)}</h1>
-        ${revs.length?`<a href="#reviewsBlk" class="stars" style="text-decoration:none">★★★★★ <span class="mono" style="color:var(--ash)">${revs.length} review${revs.length>1?"s":""}</span></a>`:""}
+        ${vrev.length?`<a href="#reviewsBlk" class="stars" style="text-decoration:none">★★★★★ <span class="mono" style="color:var(--ash)">${avgOf(vrev).toFixed(1)} · ${vrev.length} verified review${vrev.length>1?"s":""}</span></a>`:revs.length?`<a href="#reviewsBlk" class="mono" style="color:var(--ash);text-decoration:none">See the crew fit check ↓</a>`:""}
         <div class="price">${money(p.price)}</div>
         <div class="avail mono ${p.archived||!buy?"off":pre?"pre":""}"><i></i>${esc(p.archived?(p.restockDate||"Coming soon"):p.availability)}</div>
         <p style="color:#c9bfae;margin:0">${esc(p.desc||"")}</p>
@@ -244,10 +248,12 @@ if(page==="product"){
 
 /* REVIEWS */
 function rvCard(r){const p=byId(r.pid);return `<article class="rv"><div class="ph"><img src="${esc(asset(r.img))}" alt="${esc(r.author)} wearing the ${esc(p?p.name:"")}" loading="lazy" style="object-position:${esc(r.pos||"50% 20%")}"></div><div class="bd">
-  <div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>${esc(r.body)}</blockquote>
+  ${r.tag==="crew"?'<div class="stars crew-ck mono" aria-label="Crew fit check, not a rating">Fit check · not counted in rating</div>':'<div class="stars" aria-label="'+(Number(r.rating)||5)+' out of 5 stars">'+"★★★★★".slice(0,Math.round(Number(r.rating)||5))+'</div>'}<blockquote>${esc(r.body)}</blockquote>
   <div class="who"><b>${esc(r.author)}</b>${r.tag==="ver"?'<span class="ver mono">✓ Verified buyer</span>':r.tag==="crew"?'<span class="crew mono">Crew fit check</span>':""}
   <span class="on mono">On <a href="${purl(r.pid)}">${esc(p?p.name:"")}</a> · Size ${esc(r.size)}</span></div></div></article>`}
-if(page==="reviews"){$("#allReviews").innerHTML=(K.reviews||[]).map(rvCard).join("")}
+if(page==="reviews"){const all=(K.reviews||[]).slice().sort((a,b)=>(b.tag==="ver")-(a.tag==="ver"));$("#allReviews").innerHTML=all.map(rvCard).join("");
+  const v=all.filter(r=>r.tag==="ver"),cr=all.filter(r=>r.tag==="crew").length,sm=$("#revSummary");
+  if(sm)sm.textContent=v.length?`${avgOf(v).toFixed(1)} · ${v.length} verified review${v.length>1?"s":""}${cr?" · "+cr+" crew fit check"+(cr>1?"s":"")+" (not counted)":""}`:"No verified reviews yet"}
 
 /* WISHLIST */
 if(page==="wishlist"){const draw=()=>{const g=$("#grid"),em=$("#wEmpty");$("#wCount").textContent=wish.length+" saved";

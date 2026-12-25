@@ -475,3 +475,5 @@ html body .ld-h .ln{white-space:nowrap}
 #bagMsg{text-align:center;min-height:0}
 #bagMsg.err,.msg.err{color:#e0535a}
 .dr-note a{color:var(--gold-hi);text-decoration:underline;text-underline-offset:2px}
+.revline{color:var(--ash);font-size:11px;margin-top:4px}.revline .stars{color:var(--gold)}
+.crew-ck{color:var(--ash)!important;font-size:10px!important;letter-spacing:.1em;text-transform:uppercase}
